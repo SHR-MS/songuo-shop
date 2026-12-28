@@ -230,8 +230,8 @@ set_paragraph_text(cover[2], "实验题目： 设计并实现一个在线购物�
 set_paragraph_text(cover[3], "姓名： 孙浩然                      学号： 202430451463")
 set_paragraph_text(cover[4], "班级： 24网工")
 set_paragraph_text(cover[5], "提交日期：       2027-01-13")
-set_paragraph_text(cover[6], "代码托管地址： （待填写 GitHub / Gitee 公开仓库地址）")
-set_paragraph_text(cover[7], "部署在线网站： http://8.148.247.169/（域名与 ICP 备案完成后更新为域名）")
+set_paragraph_text(cover[6], "代码托管地址： https://github.com/SHR-MS/songuo-shop")
+set_paragraph_text(cover[7], "部署在线网站： http://8.148.247.169/")
 set_paragraph_text(
     cover[8],
     "测试账号口令： 顾客 test_customer / Customer@2027；管理员 test_admin / Admin@2027",
@@ -422,7 +422,7 @@ view_counts = dict(db.session.query(ProductView.user_id, func.count(ProductView.
 
 add_para(
     content_cell,
-    "代码托管地址：待填写 GitHub / Gitee 仓库地址。仓库中的 README.md 已注明学号、姓名和源代码文件说明。",
+    "代码托管地址：https://github.com/SHR-MS/songuo-shop 。仓库中的 README.md 已注明学号、姓名和源代码文件说明。",
     bold=True,
     space_before=6,
     space_after=4,
@@ -496,14 +496,14 @@ steps = [
     "将项目上传到 /opt/songuo-shop，复制 .env.example 为 .env，填写随机 SECRET_KEY、MySQL 密码和 163 邮箱 SMTP 授权码。",
     "执行 docker compose up -d --build，首次启动时由 init_db.py 等待 MySQL 健康后建表，并写入商品、测试账号和演示订单。",
     "使用浏览器访问公网 IP 检查首页、商品、购物车、结算、模拟支付、订单、后台统计和邮件记录。",
-    "购买域名并完成实名、ICP 备案；备案通过后配置 DNS A 记录指向服务器公网 IP，并按规范配置 HTTPS。",
+    "本实验使用公网 IP 即可访问，不需要强制购买域名；如后续需要域名，再购买域名完成实名、ICP 备案、DNS 解析并配置 HTTPS。",
     "将 .env、数据库和 Docker volume 保留在服务器上，定期备份数据库并保持网站运行，满足报告提交后 3 个月的在线要求。",
 ]
 for i, step in enumerate(steps, 1):
     add_para(content_cell, f"{i}. {step}", indent=0.0, space_after=2)
 add_para(
     content_cell,
-    "当前在线地址：http://8.148.247.169/（备案域名完成后更新）；测试账号：顾客 test_customer / Customer@2027，"
+    "当前在线地址：http://8.148.247.169/；测试账号：顾客 test_customer / Customer@2027，"
     "管理员 test_admin / Admin@2027。",
     bold=True,
     space_before=5,
@@ -550,7 +550,7 @@ for paragraph in [
     "（1）提示词的使用方式。开始时我先将实验说明 ex.html 和基本功能要求提供给 AI，让它按顾客端、管理端、部署三部分拆解任务，并先给出实现方案而不是直接堆代码。每轮只确认一个关键决策（技术栈选 Flask、数据库使用 MySQL、部署使用 Docker Compose），再分模块实现。遇到 Docker、MySQL 或邮件配置问题时，我把终端报错、服务器截图和命令结果反馈给 AI，让它先分析原因，再给出下一步；同时要求它提供测试用例和验证方法，执行后再把结果反馈。",
     "（2）效率提升。AI 帮助生成了 Flask 蓝图、数据模型、Jinja2 模板、CSS 样式、Docker Compose、Nginx 配置和 pytest 测试，节省了大量查文档和写样板代码的时间。在 Docker Hub 访问、构建镜像、配置 163 SMTP 和排查容器状态时，AI 提供的排查思路减少了试错。原本需要较长时间的部署流程，较快地实现了可用版本。",
     "（3）自身能力的提升。通过这次实验，我对 Flask 请求生命周期、Flask-Login 登录态、SQLAlchemy 关系映射、CSRF、MySQL 事务、Docker Compose、Nginx 反向代理、SMTP 发信和 ICP 备案流程有了更具体的理解。AI 代码不是直接照抄，而是结合测试结果、数据库数据和页面效果逐步修改，因此我也对自己能讲清楚的部分进行了复盘。",
-    "（4）局限性与注意事项。AI 无法代替我操作阿里云控制台和完成 ICP 实名核验；它有时会基于假设给出命令，必须以实际报错、日志和测试结果为准。服务器 root 密码、数据库密码、邮箱授权码等敏感信息不能随意公开或交给 AI 长期保存。生成的代码也需要审查，不能因为能运行就忽略安全性和可维护性。",
+    "（4）局限性与注意事项。AI 无法代替我操作阿里云控制台等需要本人完成身份验证的步骤；它有时会基于假设给出命令，必须以实际报错、日志和测试结果为准。服务器 root 密码、数据库密码、邮箱授权码等敏感信息不能随意公开或交给 AI 长期保存。生成的代码也需要审查，不能因为能运行就忽略安全性和可维护性。",
     "（5）未来展望。后续可以把 AI 作为“结对编程”助手，用于需求拆解、代码审查、测试用例设计和文档整理；但方案选择、安全配置、部署验证仍要由自己负责。AI 能提升效率，但不能替代基础知识和独立思考；希望未来在更复杂的项目中把 AI 的效率优势与自己的工程判断结合起来。",
 ]:
     add_para(reflection_cell, paragraph, size=12, space_after=5)

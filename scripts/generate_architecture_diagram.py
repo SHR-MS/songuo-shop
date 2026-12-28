@@ -56,7 +56,7 @@ card((335, 380, 650, 610), fill="#f5fbf7", outline=GREEN)
 draw.text((365, 402), "Nginx 1.27", font=font(30, True), fill=GREEN_DARK)
 draw.text((365, 460), "静态文件  /static", font=font(21), fill=INK)
 draw.text((365, 500), "反向代理  / → app:8000", font=font(21), fill=INK)
-draw.text((365, 552), "端口 80（HTTPS 待备案后配置）", font=font(17), fill=MUTED)
+draw.text((365, 552), "端口 80（HTTPS 可选）", font=font(17), fill=MUTED)
 
 # Flask app
 card((700, 265, 1160, 610), fill="#f9f8f1", outline="#d5cbb8")
