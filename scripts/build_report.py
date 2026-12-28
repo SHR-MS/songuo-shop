@@ -478,7 +478,13 @@ for file_name, caption in [
     ("17_admin_emails.png", "图 13 管理员邮件记录"),
 ]:
     add_image(content_cell, SCREENSHOTS / file_name, width=4.4, caption=caption)
-add_screenshot_placeholder(content_cell, "163 邮箱收到的支付成功/发货邮件（建议使用订单 6 的干净版邮件）")
+add_para(
+    content_cell,
+    "邮件发送结果为真实发送：订单 5 和订单 6 的支付成功/发货邮件均已通过 163 邮箱 SMTP 发出，"
+    "管理员后台邮件记录中状态均为“已发送”（见图 13）。",
+    size=10.5,
+    space_before=3,
+)
 
 add_h2(content_cell, "四、应用部署")
 add_para(content_cell, "服务器与运行环境：阿里云轻量应用服务器，2 核 2 GiB 内存、40 GiB 系统盘，"
@@ -502,11 +508,17 @@ add_para(
     bold=True,
     space_before=5,
 )
-add_para(content_cell, "部署截图：", bold=True, space_before=3, space_after=2)
-add_image(content_cell, SCREENSHOTS / "20_server_instance.png", width=4.4, caption="图 15 阿里云服务器实例运行状态")
-add_image(content_cell, SCREENSHOTS / "21_firewall.png", width=4.6, caption="图 16 服务器防火墙放行 22/80/443")
-add_screenshot_placeholder(content_cell, "docker compose ps 运行状态")
-add_screenshot_placeholder(content_cell, "校园网访问页面")
+add_para(content_cell, "部署截图与运行状态：", bold=True, space_before=3, space_after=2)
+add_image(content_cell, SCREENSHOTS / "20_server_instance.png", width=4.4, caption="图 14 阿里云服务器实例运行状态")
+add_image(content_cell, SCREENSHOTS / "21_firewall.png", width=4.6, caption="图 15 服务器防火墙放行 22/80/443")
+add_para(content_cell, "docker compose ps 实际输出：", size=10.5, space_before=3, space_after=2)
+add_code(
+    content_cell,
+    '''songuo-shop-app-1  songuo-shop-app   Up 19 minutes          8000/tcp
+songuo-shop-db-1   mysql:8.0         Up 36 minutes (healthy) 3306/tcp, 33060/tcp
+songuo-shop-web-1  nginx:1.27-alpine Up 36 minutes          0.0.0.0:80->80/tcp, [::]:80->80/tcp''',
+    size=8,
+)
 
 add_h2(content_cell, "五、参考文献")
 for i, ref in enumerate(
