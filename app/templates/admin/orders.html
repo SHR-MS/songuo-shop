@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}订单管理 · 管理后台{% endblock %}
+
+{% block content %}
+{% include "admin/_nav.html" %}
+
+<div class="admin-toolbar">
+    <div class="status-tabs">
+        <a class="status-tab {% if not current_status %}active{% endif %}" href="{{ url_for('admin.orders') }}">全部 <span>{{ status_counts.values()|sum }}</span></a>
+        {% for status, label in statuses.items() %}
+            <a class="status-tab {% if current_status == status %}active{% endif %}" href="{{ url_for('admin.orders', status=status) }}">{{ label }} <span>{{ status_counts.get(status, 0) }}</span></a>
+        {% endfor %}
+    </div>
+</div>
+
+<section class="panel">
+    <div class="table-wrap">
+        <table class="data-table admin-table">
+            <thead>
+                <tr>
+                    <th>订单号</th>
+                    <th>顾客</th>
+                    <th>下单时间</th>
+                    <th>金额</th>
+                    <th>状态</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                    <tr>
+                        <td><a href="{{ url_for('admin.order_detail', order_id=order.id) }}">{{ order.order_no }}</a></td>
+                        <td>{{ order.user.username }}</td>
+                        <td>{{ order.created_at|datetime_fmt }}</td>
+                        <td>{{ order.total_amount|money }}</td>
+                        <td><span class="status-badge {{ order.status|status_class }}">{{ order.status_label }}</span></td>
+                        <td><a class="btn btn-small btn-soft" href="{{ url_for('admin.order_detail', order_id=order.id) }}">处理</a></td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="6" class="muted">当前筛选条件下没有订单。</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

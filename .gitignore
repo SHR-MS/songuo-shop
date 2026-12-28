@@ -1,0 +1,16 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+instance/
+*.db
+*.sqlite3
+.env
+.pytest_cache/
+pip-*/
+pytest-of-*/
+tmp/
+docs/preview-*/
+.dsh-office-*/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}注册 · {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="auth-shell">
+    <div class="auth-card">
+        <span class="eyebrow">JOIN SONGUO</span>
+        <h1>注册账号</h1>
+        <p class="auth-subtitle">创建账号后即可加入购物车、下单和查看订单记录。</p>
+
+        <form method="post" class="form-stack">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label for="username">用户名</label>
+            <input id="username" type="text" name="username" value="{{ request.form.get('username', '') }}"
+                   placeholder="3～20 位字母、数字或下划线" autocomplete="username" required autofocus>
+
+            <label for="email">邮箱</label>
+            <input id="email" type="email" name="email" value="{{ request.form.get('email', '') }}"
+                   placeholder="用于接收订单邮件" autocomplete="email" required>
+
+            <label for="password">密码</label>
+            <input id="password" type="password" name="password" placeholder="至少 6 位"
+                   autocomplete="new-password" required>
+
+            <label for="confirm_password">确认密码</label>
+            <input id="confirm_password" type="password" name="confirm_password" placeholder="再次输入密码"
+                   autocomplete="new-password" required>
+
+            <button type="submit" class="btn btn-primary btn-block btn-large">创建账号</button>
+        </form>
+
+        <p class="auth-switch">已经有账号？<a href="{{ url_for('auth.login') }}">去登录</a></p>
+        <p class="auth-tip">当前站点是课程实验演示项目，支付流程不会产生真实交易。</p>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}订单 {{ order.order_no }} · 订单管理{% endblock %}
+
+{% block content %}
+{% include "admin/_nav.html" %}
+
+<section class="page-head">
+    <div>
+        <span class="eyebrow">ORDER ADMIN</span>
+        <h2>订单 {{ order.order_no }}</h2>
+        <p>下单时间 {{ order.created_at|datetime_fmt }}</p>
+    </div>
+    <span class="status-badge {{ order.status|status_class }}">{{ order.status_label }}</span>
+</section>
+
+<div class="order-layout">
+    <section class="panel">
+        <div class="panel-head">
+            <h2>商品明细</h2>
+            <a class="text-link" href="{{ url_for('admin.orders') }}">返回订单列表</a>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr><th>商品</th><th>单价</th><th>数量</th><th>小计</th></tr>
+                </thead>
+                <tbody>
+                    {% for item in order.items %}
+                        <tr>
+                            <td>{{ item.product_name }}{% if item.product is none %} <small class="muted">（商品已删除）</small>{% endif %}</td>
+                            <td>{{ item.product_price|money }}</td>
+                            <td>{{ item.quantity }}</td>
+                            <td>{{ item.subtotal|money }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th colspan="3">订单合计</th>
+                        <th>{{ order.total_amount|money }}</th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <div class="order-actions">
+            {% for next_status in next_statuses %}
+                <form method="post" action="{{ url_for('admin.order_status', order_id=order.id) }}" class="inline-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="status" value="{{ next_status }}">
+                    <button type="submit" class="btn {% if next_status == 'cancelled' %}btn-ghost{% else %}btn-primary{% endif %}">
+                        标记为{{ next_status|status_label }}
+                    </button>
+                </form>
+            {% else %}
+                <span class="muted">订单已到终态，无需继续操作。</span>
+            {% endfor %}
+        </div>
+        {% if 'shipped' in next_statuses %}
+            <p class="form-help">标记为“已发货”后，系统会自动发送发货邮件。</p>
+        {% endif %}
+
+        <div class="order-timeline">
+            <h2>状态记录</h2>
+            <ol class="timeline">
+                {% for log in order.logs %}
+                    <li>
+                        <span class="timeline-dot"></span>
+                        <div>
+                            <strong>{{ log.status|status_label }}</strong>
+                            <p>{{ log.note }}</p>
+                            <small>{{ log.created_at|datetime_fmt }}</small>
+                        </div>
+                    </li>
+                {% endfor %}
+            </ol>
+        </div>
+    </section>
+
+    <aside class="summary-card">
+        <span class="eyebrow">CUSTOMER & SHIPPING</span>
+        <h2>顾客与收货信息</h2>
+        <p><strong>{{ order.user.username }}</strong></p>
+        <p class="muted">{{ order.user.email }}</p>
+        <hr>
+        <p><strong>{{ order.shipping_name }}</strong></p>
+        <p class="muted">{{ order.shipping_phone }}</p>
+        <p class="muted">{{ order.shipping_address }}</p>
+        <hr>
+        <div class="kv">
+            <span>支付时间</span><span>{{ order.paid_at|datetime_fmt }}</span>
+            <span>发货时间</span><span>{{ order.shipped_at|datetime_fmt }}</span>
+            <span>完成时间</span><span>{{ order.completed_at|datetime_fmt }}</span>
+        </div>
+        <a class="text-link" href="{{ url_for('admin.emails') }}">查看邮件记录 →</a>
+    </aside>
+</div>
+{% endblock %}

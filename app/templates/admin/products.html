@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}商品管理 · 管理后台{% endblock %}
+
+{% block content %}
+{% include "admin/_nav.html" %}
+
+<div class="admin-toolbar">
+    <form class="admin-search" method="get" action="{{ url_for('admin.products') }}">
+        <input type="search" name="q" value="{{ q }}" placeholder="搜索商品名称">
+        <button type="submit" class="btn btn-soft">搜索</button>
+    </form>
+    <a class="btn btn-primary" href="{{ url_for('admin.product_new') }}">+ 添加商品</a>
+</div>
+
+<section class="panel">
+    <div class="table-wrap">
+        <table class="data-table admin-table">
+            <thead>
+                <tr>
+                    <th>商品</th>
+                    <th>分类</th>
+                    <th>价格</th>
+                    <th>库存</th>
+                    <th>状态</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for product in products %}
+                    <tr>
+                        <td>
+                            <div class="table-product">
+                                <img src="{{ product.image_url or '/static/img/placeholder.svg' }}" alt="">
+                                <div>
+                                    <a href="{{ url_for('shop.product_detail', product_id=product.id) }}">{{ product.name }}</a>
+                                    <small class="muted">#{{ product.id }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>{{ product.category.name }}</td>
+                        <td>{{ product.price|money }}</td>
+                        <td>
+                            {% if product.stock <= 0 %}
+                                <span class="stock-note out">缺货</span>
+                            {% elif product.stock <= 5 %}
+                                <span class="stock-note low">{{ product.stock }} 件</span>
+                            {% else %}
+                                {{ product.stock }} 件
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if product.is_active %}
+                                <span class="status-badge shipped">上架中</span>
+                            {% else %}
+                                <span class="status-badge cancelled">已下架</span>
+                            {% endif %}
+                        </td>
+                        <td class="table-actions">
+                            <a class="btn btn-small btn-soft" href="{{ url_for('admin.product_edit', product_id=product.id) }}">编辑</a>
+                            <form method="post" action="{{ url_for('admin.product_delete', product_id=product.id) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="link-button danger">删除</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="6" class="muted">还没有商品，点击右上角“添加商品”。</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

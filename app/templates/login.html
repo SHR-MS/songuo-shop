@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}登录 · {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="auth-shell">
+    <div class="auth-card">
+        <span class="eyebrow">WELCOME BACK</span>
+        <h1>登录</h1>
+        <p class="auth-subtitle">登录后可以管理购物车、查看订单和完成支付。</p>
+
+        <form method="post" class="form-stack">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="next" value="{{ next_page or '' }}">
+
+            <label for="username">用户名或邮箱</label>
+            <input id="username" type="text" name="username" value="{{ request.form.get('username', '') }}"
+                   autocomplete="username" required autofocus>
+
+            <label for="password">密码</label>
+            <input id="password" type="password" name="password" autocomplete="current-password" required>
+
+            <label class="check-row">
+                <input type="checkbox" name="remember">
+                <span>记住我</span>
+            </label>
+
+            <button type="submit" class="btn btn-primary btn-block btn-large">登录</button>
+        </form>
+
+        <p class="auth-switch">还没有账号？<a href="{{ url_for('auth.register') }}">立即注册</a></p>
+        <p class="auth-tip">管理员登录后会直接进入管理后台。</p>
+    </div>
+</section>
+{% endblock %}

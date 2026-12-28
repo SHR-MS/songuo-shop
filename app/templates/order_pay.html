@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}支付订单 {{ order.order_no }} · {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <div>
+        <span class="eyebrow">PAYMENT</span>
+        <h1>模拟支付</h1>
+        <p>订单号 {{ order.order_no }} · 请确认金额后完成支付。</p>
+    </div>
+    <span class="status-badge {{ order.status|status_class }}">{{ order.status|status_label }}</span>
+</section>
+
+<div class="pay-layout">
+    <section class="panel">
+        <h2>订单商品</h2>
+        <div class="summary-items">
+            {% for item in order.items %}
+                <div class="summary-item">
+                    <span>{{ item.product_name }} × {{ item.quantity }}</span>
+                    <strong>{{ item.subtotal|money }}</strong>
+                </div>
+            {% endfor %}
+        </div>
+        <div class="summary-row total-row">
+            <span>应付金额</span>
+            <strong>{{ order.total_amount|money }}</strong>
+        </div>
+
+        <div class="notice-box">
+            这里是课程实验的模拟支付页面。点击下方按钮只会把订单状态改为“已付款”，不会产生真实扣款。
+        </div>
+
+        <form method="post" class="pay-actions">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-primary btn-large">模拟支付 {{ order.total_amount|money }}</button>
+        </form>
+
+        <form method="post" action="{{ url_for('shop.cancel_order', order_id=order.id) }}" class="pay-cancel">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="link-button danger">取消订单</button>
+        </form>
+    </section>
+
+    <aside class="summary-card">
+        <span class="eyebrow">SHIPPING TO</span>
+        <h2>收货信息</h2>
+        <p><strong>{{ order.shipping_name }}</strong></p>
+        <p class="muted">{{ order.shipping_phone }}</p>
+        <p class="muted">{{ order.shipping_address }}</p>
+        <hr>
+        <p class="muted small">支付成功后，系统会发送订单确认邮件。</p>
+    </aside>
+</div>
+{% endblock %}

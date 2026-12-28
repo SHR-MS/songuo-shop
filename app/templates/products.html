@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}全部商品 · {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <div>
+        <span class="eyebrow">ALL PRODUCTS</span>
+        <h1>全部商品</h1>
+        <p>发现一些让日常变得更舒服的小东西。</p>
+    </div>
+    {% if q %}
+        <div class="search-result-note">搜索“{{ q }}” · 共 {{ products|length }} 件商品</div>
+    {% endif %}
+</section>
+
+<div class="category-row category-row-small">
+    <a class="category-chip {% if not selected_category %}active{% endif %}" href="{{ url_for('shop.products', q=q) }}">全部</a>
+    {% for category in categories %}
+        <a class="category-chip {% if selected_category and selected_category.id == category.id %}active{% endif %}"
+           href="{{ url_for('shop.products', category=category.id, q=q) }}">{{ category.name }}</a>
+    {% endfor %}
+</div>
+
+{% if products %}
+    <div class="product-grid">
+        {% for product in products %}
+            {% include "_product_card.html" %}
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <span class="empty-icon">⌕</span>
+        <h2>没有找到相关商品</h2>
+        <p>换个关键词，或者看看全部商品吧。</p>
+        <a class="btn btn-primary" href="{{ url_for('shop.products') }}">查看全部商品</a>
+    </div>
+{% endif %}
+{% endblock %}

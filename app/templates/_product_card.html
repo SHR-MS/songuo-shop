@@ -1,0 +1,21 @@
+<article class="product-card">
+    <a class="product-media" href="{{ url_for('shop.product_detail', product_id=product.id) }}">
+        <img src="{{ product.image_url or '/static/img/placeholder.svg' }}" alt="{{ product.name }}">
+        <span class="product-category">{{ product.category.name }}</span>
+    </a>
+    <div class="product-body">
+        <h3 class="product-title">
+            <a href="{{ url_for('shop.product_detail', product_id=product.id) }}">{{ product.name }}</a>
+        </h3>
+        <p class="product-desc">{{ product.description.split('\n')[0] }}</p>
+        <div class="product-meta">
+            <span class="price">{{ product.price|money }}</span>
+            {% if product.stock > 0 %}
+                <span class="stock-note">库存 {{ product.stock }}</span>
+            {% else %}
+                <span class="stock-note out">暂时缺货</span>
+            {% endif %}
+        </div>
+        <a class="btn btn-soft btn-block" href="{{ url_for('shop.product_detail', product_id=product.id) }}">查看详情</a>
+    </div>
+</article>

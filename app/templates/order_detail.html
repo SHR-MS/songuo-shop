@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}订单 {{ order.order_no }} · {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <div>
+        <span class="eyebrow">ORDER DETAIL</span>
+        <h1>订单详情</h1>
+        <p>订单号 {{ order.order_no }} · 下单时间 {{ order.created_at|datetime_fmt }}</p>
+    </div>
+    <span class="status-badge {{ order.status|status_class }}">{{ order.status|status_label }}</span>
+</section>
+
+<div class="order-layout">
+    <section class="panel">
+        <div class="panel-head">
+            <h2>商品明细</h2>
+            <a class="text-link" href="{{ url_for('shop.orders') }}">返回我的订单</a>
+        </div>
+        <div class="order-items">
+            {% for item in order.items %}
+                <div class="order-item-row">
+                    <div>
+                        <strong>{{ item.product_name }}</strong>
+                        <span class="muted"> × {{ item.quantity }} · 单价 {{ item.product_price|money }}</span>
+                    </div>
+                    <span>{{ item.subtotal|money }}</span>
+                </div>
+            {% endfor %}
+        </div>
+        <div class="summary-row total-row">
+            <span>订单合计</span>
+            <strong>{{ order.total_amount|money }}</strong>
+        </div>
+
+        {% if order.status == 'pending_payment' %}
+            <div class="order-actions">
+                <a class="btn btn-primary btn-large" href="{{ url_for('shop.pay_order', order_id=order.id) }}">去支付</a>
+                <form method="post" action="{{ url_for('shop.cancel_order', order_id=order.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-ghost">取消订单</button>
+                </form>
+            </div>
+        {% endif %}
+
+        <div class="order-timeline">
+            <h2>状态记录</h2>
+            <ol class="timeline">
+                {% for log in order.logs %}
+                    <li>
+                        <span class="timeline-dot"></span>
+                        <div>
+                            <strong>{{ log.status|status_label }}</strong>
+                            <p>{{ log.note }}</p>
+                            <small>{{ log.created_at|datetime_fmt }}</small>
+                        </div>
+                    </li>
+                {% endfor %}
+            </ol>
+        </div>
+    </section>
+
+    <aside class="summary-card">
+        <span class="eyebrow">SHIPPING</span>
+        <h2>收货信息</h2>
+        <p><strong>{{ order.shipping_name }}</strong></p>
+        <p class="muted">{{ order.shipping_phone }}</p>
+        <p class="muted">{{ order.shipping_address }}</p>
+        <hr>
+        <div class="kv">
+            <span>支付时间</span><span>{{ order.paid_at|datetime_fmt }}</span>
+            <span>发货时间</span><span>{{ order.shipped_at|datetime_fmt }}</span>
+            <span>完成时间</span><span>{{ order.completed_at|datetime_fmt }}</span>
+        </div>
+        <p class="muted small">邮件记录可在管理员后台查看。</p>
+    </aside>
+</div>
+{% endblock %}

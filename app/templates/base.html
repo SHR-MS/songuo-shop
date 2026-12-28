@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="松果小铺 - 网络应用架构设计与开发课程实验在线购物网站">
+    <title>{% block title %}{{ site_name }}{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+    <div class="demo-bar">课程实验演示站点 · 支付为模拟流程，不产生真实交易</div>
+
+    <header class="site-header">
+        <div class="container nav-wrap">
+            <a class="brand" href="{{ url_for('shop.home') }}" aria-label="{{ site_name }} 首页">
+                <span class="brand-mark">松</span>
+                <span class="brand-copy">
+                    <strong>{{ site_name }}</strong>
+                    <small>把日常的小确幸装进购物车</small>
+                </span>
+            </a>
+
+            <form class="nav-search" method="get" action="{{ url_for('shop.products') }}" role="search">
+                <input type="search" name="q" value="{{ request.args.get('q', '') }}" placeholder="搜索商品、分类关键词" aria-label="搜索商品">
+                <button type="submit">搜索</button>
+            </form>
+
+            <nav class="nav-links" aria-label="主导航">
+                <a href="{{ url_for('shop.products') }}">全部商品</a>
+                {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('shop.orders') }}">我的订单</a>
+                    <a href="{{ url_for('shop.cart') }}" class="cart-link">
+                        购物车
+                        <span class="cart-badge">{{ cart_count }}</span>
+                    </a>
+                    {% if current_user.is_admin %}
+                        <a href="{{ url_for('admin.dashboard') }}">管理后台</a>
+                    {% endif %}
+                    <form class="logout-form" method="post" action="{{ url_for('auth.logout') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="link-button">退出</button>
+                    </form>
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}">登录</a>
+                    <a class="nav-cta" href="{{ url_for('auth.register') }}">注册</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <main class="container page-main">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-stack" role="status">
+                    {% for category, message in messages %}
+                        <div class="flash flash-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <div>
+                <strong>{{ site_name }}</strong>
+                <p>网络应用架构设计与开发 · 课程实验在线购物网站</p>
+            </div>
+            <p class="footer-note">本站为教学演示项目，所有支付均为模拟支付，不产生真实交易。</p>
+            <p class="footer-year">© {{ current_year }} {{ site_name }}</p>
+        </div>
+    </footer>
+</body>
+</html>

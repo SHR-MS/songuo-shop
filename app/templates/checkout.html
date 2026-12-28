@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}确认订单 · {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <div>
+        <span class="eyebrow">CHECKOUT</span>
+        <h1>确认订单</h1>
+        <p>填写收货信息，系统会创建一个待付款订单。</p>
+    </div>
+    <a class="text-link" href="{{ url_for('shop.cart') }}">← 返回购物车</a>
+</section>
+
+<div class="checkout-layout">
+    <section class="panel">
+        <h2>收货信息</h2>
+        <form method="post" class="form-stack">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label for="shipping_name">收货人</label>
+            <input id="shipping_name" type="text" name="shipping_name"
+                   value="{{ form_data.get('shipping_name', current_user.username) }}" required>
+
+            <label for="shipping_phone">联系电话</label>
+            <input id="shipping_phone" type="text" name="shipping_phone"
+                   value="{{ form_data.get('shipping_phone', '') }}" placeholder="用于演示收货信息" required>
+
+            <label for="shipping_address">收货地址</label>
+            <textarea id="shipping_address" name="shipping_address" rows="3"
+                      placeholder="请填写详细地址" required>{{ form_data.get('shipping_address', '') }}</textarea>
+
+            <div class="notice-box">
+                本实验的付款为模拟支付，不需要填写银行卡或调用真实支付接口。提交后会在支付页面点击“模拟支付”。
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-large">提交订单</button>
+        </form>
+    </section>
+
+    <aside class="summary-card">
+        <span class="eyebrow">YOUR ORDER</span>
+        <h2>商品清单</h2>
+        <div class="summary-items">
+            {% for item in items %}
+                <div class="summary-item">
+                    <span>{{ item.product.name }} × {{ item.quantity }}</span>
+                    <strong>{{ item.subtotal|money }}</strong>
+                </div>
+            {% endfor %}
+        </div>
+        <div class="summary-row total-row">
+            <span>应付金额</span>
+            <strong>{{ total|money }}</strong>
+        </div>
+        <p class="muted small">支付完成后，系统会发送订单确认邮件；管理员发货时还会发送发货邮件。</p>
+    </aside>
+</div>
+{% endblock %}

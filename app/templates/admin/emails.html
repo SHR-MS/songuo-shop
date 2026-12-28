@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}邮件记录 · 管理后台{% endblock %}
+
+{% block content %}
+{% include "admin/_nav.html" %}
+
+<section class="page-head">
+    <div>
+        <span class="eyebrow">EMAIL LOGS</span>
+        <h2>邮件记录</h2>
+        <p>记录订单邮件是否真正发送成功，便于部署排查。</p>
+    </div>
+</section>
+
+<section class="panel">
+    <div class="table-wrap">
+        <table class="data-table admin-table">
+            <thead>
+                <tr>
+                    <th>时间</th>
+                    <th>收件人</th>
+                    <th>主题</th>
+                    <th>状态</th>
+                    <th>说明</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                    <tr>
+                        <td>{{ log.created_at|datetime_fmt }}</td>
+                        <td>{{ log.recipient }}</td>
+                        <td>
+                            {{ log.subject }}
+                            <details class="mail-body">
+                                <summary>查看正文</summary>
+                                <pre>{{ log.body }}</pre>
+                            </details>
+                        </td>
+                        <td><span class="status-badge {{ 'completed' if log.status == 'sent' else ('cancelled' if log.status == 'failed' else 'pending') }}">{{ log.status|email_status_label }}</span></td>
+                        <td>
+                            {% if log.order_id %}
+                                <a href="{{ url_for('admin.order_detail', order_id=log.order_id) }}">订单 #{{ log.order_id }}</a>
+                            {% endif %}
+                            {% if log.error %}<div class="muted small">{{ log.error }}</div>{% endif %}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="5" class="muted">还没有邮件记录。完成一次模拟支付后会出现记录。</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

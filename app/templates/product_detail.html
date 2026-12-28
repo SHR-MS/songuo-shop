@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} · {{ site_name }}{% endblock %}
+
+{% block content %}
+<nav class="breadcrumb" aria-label="面包屑">
+    <a href="{{ url_for('shop.home') }}">首页</a>
+    <span>/</span>
+    <a href="{{ url_for('shop.products') }}">全部商品</a>
+    <span>/</span>
+    <a href="{{ url_for('shop.products', category=product.category_id) }}">{{ product.category.name }}</a>
+    <span>/</span>
+    <span>{{ product.name }}</span>
+</nav>
+
+<section class="product-detail">
+    <div class="detail-media">
+        <img src="{{ product.image_url or '/static/img/placeholder.svg' }}" alt="{{ product.name }}">
+    </div>
+    <div class="detail-info">
+        <div class="detail-topline">
+            <span class="pill">{{ product.category.name }}</span>
+            {% if product.stock > 0 %}
+                <span class="stock-note">现货 · 库存 {{ product.stock }} 件</span>
+            {% else %}
+                <span class="stock-note out">暂时缺货</span>
+            {% endif %}
+        </div>
+        <h1>{{ product.name }}</h1>
+        <p class="detail-price">{{ product.price|money }}</p>
+        <div class="detail-description">{{ product.description }}</div>
+
+        {% if product.stock > 0 %}
+            <form class="add-to-cart-form" method="post" action="{{ url_for('shop.add_to_cart', product_id=product.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <label for="quantity">购买数量</label>
+                <div class="quantity-control">
+                    <input id="quantity" type="number" name="quantity" value="1" min="1" max="{{ product.stock }}">
+                </div>
+                <button type="submit" class="btn btn-primary btn-large">加入购物车</button>
+            </form>
+        {% else %}
+            <p class="stock-warning">这件商品暂时缺货，可以先看看其他商品。</p>
+        {% endif %}
+
+        <div class="detail-assurances">
+            <span>✓ 模拟支付，不产生真实扣款</span>
+            <span>✓ 下单后发送邮件确认</span>
+            <span>✓ 支持后台查看订单状态</span>
+        </div>
+
+        {% if current_user.is_authenticated and current_user.is_admin %}
+            <a class="text-link" href="{{ url_for('admin.product_edit', product_id=product.id) }}">管理员：编辑这件商品 →</a>
+        {% endif %}
+    </div>
+</section>
+
+{% if related %}
+    <section class="section-block">
+        <div class="section-head">
+            <div>
+                <span class="eyebrow">YOU MAY ALSO LIKE</span>
+                <h2>同类推荐</h2>
+            </div>
+        </div>
+        <div class="product-grid product-grid-4">
+            {% for product in related %}
+                {% include "_product_card.html" %}
+            {% endfor %}
+        </div>
+    </section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}客户管理 · 管理后台{% endblock %}
+
+{% block content %}
+{% include "admin/_nav.html" %}
+
+<section class="page-head">
+    <div>
+        <span class="eyebrow">CUSTOMERS</span>
+        <h2>客户管理</h2>
+        <p>查看注册顾客、订单与浏览/购买日志。</p>
+    </div>
+</section>
+
+<section class="panel">
+    <div class="table-wrap">
+        <table class="data-table admin-table">
+            <thead>
+                <tr>
+                    <th>客户</th>
+                    <th>邮箱</th>
+                    <th>注册时间</th>
+                    <th>订单数</th>
+                    <th>消费金额</th>
+                    <th>浏览记录</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for customer in customers %}
+                    <tr>
+                        <td>
+                            <a href="{{ url_for('admin.customer_detail', user_id=customer.id) }}">{{ customer.username }}</a>
+                            <small class="muted">#{{ customer.id }}</small>
+                        </td>
+                        <td>{{ customer.email }}</td>
+                        <td>{{ customer.created_at|datetime_fmt }}</td>
+                        <td>{{ order_counts.get(customer.id, 0) }}</td>
+                        <td>{{ spend.get(customer.id, 0)|money }}</td>
+                        <td>{{ view_counts.get(customer.id, 0) }} 条</td>
+                        <td><a class="btn btn-small btn-soft" href="{{ url_for('admin.customer_detail', user_id=customer.id) }}">查看日志</a></td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="7" class="muted">还没有顾客注册。</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}
